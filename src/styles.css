@@ -173,15 +173,6 @@ main { width: min(1440px, 100%); margin: 0 auto; padding: 0 clamp(14px, 3vw, 40p
 .footer em { font-family: Georgia, serif; color: var(--royal); }
 .footer strong { color: var(--green); }
 
-.widget-launcher {
-  position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 80;
-  display: inline-flex; align-items: center; gap: 10px;
-  border: 0; border-radius: 999px; padding: 13px 18px 13px 13px;
-  background: var(--navy); color: white; font-weight: 950;
-  box-shadow: 0 18px 42px rgba(11,31,53,0.34);
-}
-.widget-launcher:hover { background: var(--navy-2); transform: translateY(-1px); }
-.widget-dot { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--green); color: white; font-size: 20px; }
 .help-panel {
   position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: 142px; z-index: 79;
   width: min(410px, calc(100vw - 28px)); max-height: calc(100vh - 120px); overflow: auto;
@@ -220,26 +211,17 @@ main { width: min(1440px, 100%); margin: 0 auto; padding: 0 clamp(14px, 3vw, 40p
   .search-field { grid-column: auto; }
   .side-column { grid-template-columns: 1fr; }
   .hero-actions > * { width: 100%; }
-  .widget-launcher { left: 14px; right: 14px; justify-content: center; }
   .help-panel { right: 14px; bottom: 140px; }
 }
 
 @media print {
-  .topbar, .hero, .side-column, .toolbar, .widget-launcher, .help-panel, .card-actions, .employee-foot, .footer { display: none !important; }
+  .topbar, .hero, .side-column, .toolbar, .help-panel, .card-actions, .employee-foot, .footer { display: none !important; }
   .app-shell { padding: 0; }
   .layout-grid { display: block; }
   .employee-card { box-shadow: none; break-inside: avoid; }
 }
 
-/* The native Clearance help pill is the visible launcher and triggers the real
-   Widgetflow panel, so hide the duplicate embed launcher behind it. */
-.__wgt_wrap .__wgt_launcher,
-[aria-label="Open Dokitami ClearExit Help"] {
-  display: none !important;
-  visibility: hidden !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-}
+/* Only one launcher: the real Widgetflow launcher stays visible and opens on click. */
 
 .operations { margin-top: 18px; padding: clamp(20px, 3vw, 30px); }
 .operations-head { display: flex; justify-content: space-between; gap: 20px; align-items: start; }

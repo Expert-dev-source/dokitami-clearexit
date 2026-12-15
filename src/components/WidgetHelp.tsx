@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 // Public embed ID only. It can be replaced per deployment without code changes.
 const DEFAULT_WIDGET_ID = '9cf89010035d';
@@ -39,18 +39,15 @@ function findExternalLauncher(): HTMLElement | null {
 
 export default function WidgetHelp() {
   const [open, setOpen] = useState(false);
-  const [externalReady, setExternalReady] = useState(false);
   const [topic, setTopic] = useState('Blocked clearance');
   const [message, setMessage] = useState('');
   const [sent, setSent] = useState('');
-  const launcherRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const idle = window.setTimeout(loadWidgetScript, 900);
+    const idle = window.setTimeout(loadWidgetScript, 250);
     const started = Date.now();
     const timer = window.setInterval(() => {
       if (findExternalLauncher()) {
-        setExternalReady(true);
         window.clearInterval(timer);
       } else if (Date.now() - started > 7000) {
         window.clearInterval(timer);
@@ -66,18 +63,24 @@ export default function WidgetHelp() {
     function onKey(event: KeyboardEvent) {
       if (event.key === 'Escape' && open) {
         setOpen(false);
-        launcherRef.current?.focus();
       }
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
+  useEffect(() => {
+    function onOpenHelp() {
+      handleLauncher();
+    }
+    window.addEventListener('clearexit:open-help', onOpenHelp);
+    return () => window.removeEventListener('clearexit:open-help', onOpenHelp);
+  });
+
   function handleLauncher() {
     loadWidgetScript();
     const opened = window.WidgetFlow?.open?.(WIDGET_ID);
     if (opened) {
-      setExternalReady(true);
       const started = Date.now();
       const check = window.setInterval(() => {
         if (document.querySelector('.__wgt_panel.__wgt_open')) {
@@ -90,9 +93,8 @@ export default function WidgetHelp() {
       return;
     }
     const external = findExternalLauncher();
-    if (external && external !== launcherRef.current) {
+    if (external) {
       external.click();
-      setExternalReady(true);
       return;
     }
     setOpen((value) => !value);
@@ -151,17 +153,6 @@ export default function WidgetHelp() {
         </section>
       )}
 
-      <button
-        ref={launcherRef}
-        className={`widget-launcher ${externalReady ? 'widget-launcher-external-ready' : ''}`}
-        type="button"
-        onClick={handleLauncher}
-        aria-label="Open clearance help widget"
-        aria-expanded={open}
-      >
-        <span className="widget-dot" aria-hidden="true">?</span>
-        <span>Clearance help</span>
-      </button>
     </>
   );
 }

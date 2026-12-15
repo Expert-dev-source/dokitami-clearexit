@@ -529,6 +529,7 @@ export default function App() {
       <footer className="footer">
         <span><em>Dokita</em><strong>mi</strong> ClearExit</span>
         <span>Secure offboarding for HR, IT, Admin and Finance.</span>
+        <button type="button" className="text-button" onClick={() => window.dispatchEvent(new Event('clearexit:open-help'))}>Clearance help</button>
         <a href="https://widgetflow.co" target="_blank" rel="noreferrer">Widgetflow, lead capture widgets for websites</a>
       </footer>
 
