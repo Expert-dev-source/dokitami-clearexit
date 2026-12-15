@@ -90,7 +90,7 @@ export default function App() {
   const [notice, setNotice] = useState(() => (hasStoredEmployees() ? '' : 'Demo records are loaded so the risk, pay and clearance workflow is visible immediately. Clear local data anytime to start fresh.'));
   const [userId, setUserId] = useState('');
   const [userEmail, setUserEmail] = useState('');
-  const [syncState, setSyncState] = useState(supabaseConfigured ? 'Local mode' : 'Local only');
+  const [syncState, setSyncState] = useState(supabaseConfigured ? 'Demo workspace' : 'Offline demo');
   const employeesRef = useRef(employees);
   employeesRef.current = employees;
 
@@ -135,7 +135,7 @@ export default function App() {
         setUserId(user?.id ?? '');
         setUserEmail(user?.email ?? '');
         if (user) void loadCloud();
-        else setSyncState('Local mode');
+        else setSyncState('Demo workspace');
       });
       unsubscribe = () => listener.subscription.unsubscribe();
     });

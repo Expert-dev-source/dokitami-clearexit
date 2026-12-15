@@ -13,7 +13,7 @@ npm install
 npm run dev
 ```
 
-Open the local URL Vite prints. The app works immediately in local mode with no account and no backend setup. Clearly labelled demo records load on first visit so the full workflow is visible; clear local data to start fresh.
+Open the local URL Vite prints. The app works immediately in the demo workspace with no account and no backend setup. Clearly labelled demo records load on first visit so the full workflow is visible; clear local data to start fresh.
 
 Production build:
 
@@ -71,7 +71,7 @@ npm run preview
 3. Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
 4. Restart the dev server and create an HR account in the app.
 
-Without those variables, ClearExit runs fully in local mode and shows a Local mode badge.
+Without those variables, ClearExit runs fully in the demo workspace with localStorage persistence.
 
 ## Widget setup
 

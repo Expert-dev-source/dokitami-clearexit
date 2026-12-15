@@ -38,7 +38,7 @@ export default function AuthPanel({ userEmail, syncState }: Props) {
     const supabase = await getSupabase();
     if (!supabase) return;
     await supabase.auth.signOut();
-    setMessage('Signed out. Local mode is active on this device.');
+    setMessage('Signed out. Demo workspace is active on this device.');
   }
 
   return (
@@ -46,14 +46,14 @@ export default function AuthPanel({ userEmail, syncState }: Props) {
       <div className="panel-head">
         <div>
           <p className="eyebrow">Secure backend</p>
-          <h2>{userEmail ? 'Cloud workspace' : 'Supabase workspace'}</h2>
+          <h2>{userEmail ? 'Cloud workspace' : 'Secure cloud workspace'}</h2>
         </div>
         <span className={`sync-badge ${userEmail ? 'cloud' : ''}`}>{syncState}</span>
       </div>
 
       {!supabaseConfigured ? (
         <p className="muted">
-          Local mode is active. Add Supabase environment variables and run the included migration to enable Auth,
+          Demo workspace is active. Add Supabase environment variables and run the included migration to enable Auth,
           Row Level Security and cloud sync.
         </p>
       ) : userEmail ? (
