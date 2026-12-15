@@ -415,7 +415,7 @@ export default function App() {
           <div className="hero-card" aria-label="Exit risk summary">
             <span>Pay at risk</span>
             <strong>{ngn.format(stats.payAtRisk)}</strong>
-            <p>{stats.highRisk} high risk exit{stats.highRisk === 1 ? '' : 's'} need action now.</p>
+            <p>{stats.highRisk} high risk exit{stats.highRisk === 1 ? ' needs' : 's need'} action now.</p>
             <div className="hero-card-row"><span>Overdue</span><b>{stats.overdue}</b></div>
             <div className="hero-card-row"><span>Pay due in 7 days</span><b>{stats.dueSoon}</b></div>
             <div className="hero-card-row"><span>Exits this month</span><b>{stats.exitsThisMonth}</b></div>

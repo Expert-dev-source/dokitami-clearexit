@@ -13,7 +13,7 @@ npm install
 npm run dev
 ```
 
-Open the local URL Vite prints. The app works immediately in local mode with no account and no backend setup.
+Open the local URL Vite prints. The app works immediately in local mode with no account and no backend setup. Clearly labelled demo records load on first visit so the full workflow is visible; clear local data to start fresh.
 
 Production build:
 
@@ -36,6 +36,8 @@ npm run preview
 
 ## Signature features
 
+- **Command centre:** prioritised next-action queue for HR, IT, Admin and Finance, final pay run by pay date with blocked money flagged, and department risk
+- **CSV employee import:** template download, header aliases, validation, skipped-row reporting and audit entries
 - **Exit Risk Radar:** overdue exits, pending IT access near last day, incomplete pay after full clearance, and pay amount at risk
 - **Signed clearance audit trail:** who signed, role owner, time, activity history, closed record lock, reopen with reason
 - **Final Pay Guard:** gross pay, deductions, calculated net final pay, close blocked until clearance and pay details are complete
