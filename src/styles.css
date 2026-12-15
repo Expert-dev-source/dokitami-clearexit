@@ -233,6 +233,7 @@ main { width: min(1440px, 100%); margin: 0 auto; padding: 0 clamp(14px, 3vw, 40p
 
 /* The native Clearance help pill is the visible launcher and triggers the real
    Widgetflow panel, so hide the duplicate embed launcher behind it. */
+.__wgt_wrap .__wgt_launcher,
 [aria-label="Open Dokitami ClearExit Help"] {
   display: none !important;
   visibility: hidden !important;

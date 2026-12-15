@@ -7,6 +7,10 @@ const WIDGET_ID = import.meta.env.VITE_WIDGETFLOW_WIDGET_ID?.trim() || DEFAULT_W
 declare global {
   interface Window {
     __clearexitWidgetRequested?: boolean;
+    WidgetFlow?: {
+      open?: (embedId: string) => boolean;
+      close?: (embedId: string) => boolean;
+    };
   }
 }
 
@@ -23,7 +27,7 @@ function loadWidgetScript(): void {
 
 function findExternalLauncher(): HTMLElement | null {
   const candidates = document.querySelectorAll<HTMLElement>(
-    '[data-widgetflow-launcher], [aria-label*="Dokitami ClearExit Help" i], [class*="widgetflow" i] button, [id*="widgetflow" i] button, iframe[src*="widgetflow" i], iframe[title*="Dokitami ClearExit Help" i]',
+    '.__wgt_launcher, [data-widgetflow-launcher], [aria-label*="Dokitami ClearExit Help" i]',
   );
   for (const candidate of candidates) {
     if (candidate.dataset.clearexitWidget === 'true') continue;
@@ -71,6 +75,20 @@ export default function WidgetHelp() {
 
   function handleLauncher() {
     loadWidgetScript();
+    const opened = window.WidgetFlow?.open?.(WIDGET_ID);
+    if (opened) {
+      setExternalReady(true);
+      const started = Date.now();
+      const check = window.setInterval(() => {
+        if (document.querySelector('.__wgt_panel.__wgt_open')) {
+          window.clearInterval(check);
+        } else if (Date.now() - started > 3000) {
+          window.clearInterval(check);
+          setOpen(true);
+        }
+      }, 250);
+      return;
+    }
     const external = findExternalLauncher();
     if (external && external !== launcherRef.current) {
       external.click();
