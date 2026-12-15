@@ -90,6 +90,12 @@ export default function AuthPanel({ userEmail, syncState }: Props) {
           </button>
         </form>
       )}
+      <ul className="backend-proof">
+        <li>Supabase Auth private workspace</li>
+        <li>Row Level Security on employees and audit</li>
+        <li>Append-only audit events</li>
+        <li>Closed records locked by database trigger</li>
+      </ul>
       {message && <p className="success-note" role="status">{message}</p>}
     </section>
   );

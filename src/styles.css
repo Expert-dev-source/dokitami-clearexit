@@ -268,3 +268,5 @@ main { width: min(1440px, 100%); margin: 0 auto; padding: 0 clamp(14px, 3vw, 40p
   .import-actions { min-width: 0; }
   .action-row { grid-template-columns: 64px minmax(0, 1fr) 18px; }
 }
+
+.backend-proof { margin: 16px 0 0; padding: 14px 14px 14px 32px; background: var(--mint-pale); border-radius: 16px; color: #075c31; font-weight: 800; line-height: 1.65; }
