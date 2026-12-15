@@ -56,6 +56,14 @@ export function loadEmployees(): Employee[] {
   }
 }
 
+export function hasStoredEmployees(): boolean {
+  try {
+    return localStorage.getItem(EMPLOYEES_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
 export function saveEmployees(employees: Employee[]): void {
   try {
     localStorage.setItem(EMPLOYEES_KEY, JSON.stringify(employees));

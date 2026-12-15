@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import AuthPanel from './components/AuthPanel';
 import EmployeeCard from './components/EmployeeCard';
 import EmployeeForm, { type EmployeeDraft } from './components/EmployeeForm';
+import OperationsPanel, { type ImportedEmployee } from './components/OperationsPanel';
 import WidgetHelp from './components/WidgetHelp';
 import { deleteCloudEmployee, fetchCloudWorkspace, insertCloudAudit, upsertCloudEmployee } from './cloud';
 import {
@@ -25,7 +26,7 @@ import {
   type Employee,
   type Status,
 } from './domain';
-import { clearLocalData, loadActor, loadAudit, loadEmployees, saveActor, saveAudit, saveEmployees } from './storage';
+import { clearLocalData, hasStoredEmployees, loadActor, loadAudit, loadEmployees, saveActor, saveAudit, saveEmployees } from './storage';
 import { getSupabase, supabaseConfigured } from './supabaseClient';
 
 type RoleFilter = 'All roles' | 'HR' | 'Manager' | 'IT' | 'Admin' | 'Finance';
@@ -41,6 +42,8 @@ function sampleEmployees(): Employee[] {
     done: ClearanceKey[],
     grossPay: number,
     deductions: number,
+    payOffset?: number,
+    closed = false,
   ): Employee => {
     const clearances = emptyClearances();
     for (const key of done) {
@@ -48,6 +51,8 @@ function sampleEmployees(): Employee[] {
     }
     const date = new Date();
     date.setDate(date.getDate() + offset);
+    const payDate = new Date();
+    if (payOffset !== undefined) payDate.setDate(payDate.getDate() + payOffset);
     return {
       id: newId(),
       name,
@@ -57,8 +62,8 @@ function sampleEmployees(): Employee[] {
       clearances,
       grossPay,
       deductions,
-      payDate: '',
-      closedAt: '',
+      payDate: payOffset === undefined ? '' : payDate.toISOString().slice(0, 10),
+      closedAt: closed ? now : '',
       createdAt: now,
       updatedAt: now,
     };
@@ -67,11 +72,13 @@ function sampleEmployees(): Employee[] {
     make('Demo: Adaeze Okafor', 'Clinical', 'Resignation', -2, ['handover', 'manager', 'hr'], 850000, 42000),
     make('Demo: Tunde Bello', 'Engineering', 'End of Contract', 1, ['handover', 'manager', 'it', 'admin', 'hr'], 1200000, 60000),
     make('Demo: Maryam Yusuf', 'Operations', 'Resignation', 6, ['handover'], 620000, 0),
+    make('Demo: Ngozi Eze', 'Finance', 'Resignation', -5, ['handover', 'manager', 'it', 'admin', 'finance', 'hr'], 980000, 35000, 12),
+    make('Demo: Ibrahim Musa', 'Clinical', 'End of Contract', -18, ['handover', 'manager', 'it', 'admin', 'finance', 'hr'], 760000, 20000, -3, true),
   ];
 }
 
 export default function App() {
-  const [employees, setEmployees] = useState<Employee[]>(() => loadEmployees());
+  const [employees, setEmployees] = useState<Employee[]>(() => (hasStoredEmployees() ? loadEmployees() : sampleEmployees()));
   const [audit, setAudit] = useState<AuditEvent[]>(() => loadAudit());
   const [actor, setActor] = useState(() => loadActor());
   const [editing, setEditing] = useState<Employee | null>(null);
@@ -80,7 +87,7 @@ export default function App() {
   const [departmentFilter, setDepartmentFilter] = useState('All departments');
   const [roleFilter, setRoleFilter] = useState<RoleFilter>('All roles');
   const [sortMode, setSortMode] = useState<SortMode>('risk');
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useState(() => (hasStoredEmployees() ? '' : 'Demo records are loaded so the risk, pay and clearance workflow is visible immediately. Clear local data anytime to start fresh.'));
   const [userId, setUserId] = useState('');
   const [userEmail, setUserEmail] = useState('');
   const [syncState, setSyncState] = useState(supabaseConfigured ? 'Local mode' : 'Local only');
@@ -252,6 +259,32 @@ export default function App() {
     setNotice('Demo records loaded. They are labelled Demo and can be deleted anytime.');
   }
 
+  function importEmployees(rows: ImportedEmployee[]) {
+    const now = new Date().toISOString();
+    const imported: Employee[] = rows.map((row) => ({
+      id: newId(),
+      ...row,
+      clearances: emptyClearances(),
+      closedAt: '',
+      createdAt: now,
+      updatedAt: now,
+    }));
+    setEmployees((current) => [...imported, ...current]);
+    imported.forEach((employee) => {
+      persistEmployee(employee);
+      record(employee, 'Employee imported', `${employee.department}, ${employee.exitType}`);
+    });
+    setNotice(`${imported.length} employee${imported.length === 1 ? '' : 's'} imported. Clearance queues are ready.`);
+  }
+
+  function focusEmployee(employee: Employee, owner: string) {
+    setSearch(employee.name.replace(/^Demo: /, ''));
+    setStatusFilter('All statuses');
+    setDepartmentFilter('All departments');
+    setRoleFilter(owner === 'Manager' || owner === 'IT' || owner === 'Admin' || owner === 'Finance' ? owner : 'All roles');
+    document.getElementById('employees')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   function clearAllLocal() {
     if (!window.confirm('Clear local ClearExit data on this device? Cloud data is not deleted.')) return;
     clearLocalData();
@@ -375,7 +408,7 @@ export default function App() {
             </p>
             <div className="hero-actions">
               <a className="mint-button" href="#employees">Review exits</a>
-              <button type="button" className="outline-button" onClick={loadSamples}>Load demo records</button>
+              <a className="outline-button" href="#operations">Open command centre</a>
               <button type="button" className="outline-button" onClick={exportCsv} disabled={employees.length === 0}>Export CSV</button>
             </div>
           </div>
@@ -397,6 +430,8 @@ export default function App() {
           <Stat label="Total final pay" value={ngn.format(stats.totalFinalPay)} hint="Net NGN" />
           <Stat label="Overdue" value={String(stats.overdue)} hint="Past last day, not closed" />
         </section>
+
+        <OperationsPanel employees={employees} audit={audit} onFocus={focusEmployee} onImport={importEmployees} />
 
         <section className="layout-grid">
           <aside className="side-column">

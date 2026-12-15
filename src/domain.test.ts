@@ -5,6 +5,8 @@ import {
   emptyClearances,
   isOverdue,
   netPay,
+  nextActions,
+  payRunGroups,
   riskOf,
   statusOf,
   todayIso,
@@ -62,5 +64,22 @@ describe('ClearExit status rules', () => {
   it('sanitises CSV formula injection', () => {
     expect(csvCell('=2+2')).toBe('"\'=2+2"');
     expect(csvCell('Ada "Boss"')).toBe('"Ada ""Boss"""');
+  });
+});
+
+
+describe('operations intelligence', () => {
+  it('puts overdue IT access revocation first', () => {
+    const record = employee({ lastWorkingDay: '2020-01-01' });
+    const actions = nextActions([record]);
+    expect(actions[0].title).toBe('Revoke access now');
+    expect(actions[0].owner).toBe('IT');
+  });
+
+  it('groups final pay by pay date and flags blocked money', () => {
+    const record = employee({ grossPay: 500000, deductions: 50000, payDate: '2026-12-31' });
+    expect(payRunGroups([record])).toEqual([
+      { payDate: '2026-12-31', people: 1, total: 450000, blocked: 450000 },
+    ]);
   });
 });

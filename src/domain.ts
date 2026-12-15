@@ -194,3 +194,103 @@ export function escapeHtml(value: string): string {
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#039;');
 }
+
+export interface NextAction {
+  employeeId: string;
+  employeeName: string;
+  department: string;
+  owner: string;
+  title: string;
+  detail: string;
+  urgency: number;
+  tone: 'critical' | 'warning' | 'ready' | 'normal';
+}
+
+export function nextActions(employees: Employee[]): NextAction[] {
+  const actions: NextAction[] = [];
+  for (const employee of employees) {
+    if (employee.closedAt) continue;
+    const days = daysUntil(employee.lastWorkingDay);
+    const pending = CLEARANCES.filter((item) => !employee.clearances[item.key].done);
+    const risk = riskOf(employee);
+    if (!employee.clearances.it.done && days <= 0) {
+      actions.push({
+        employeeId: employee.id,
+        employeeName: employee.name,
+        department: employee.department,
+        owner: 'IT',
+        title: 'Revoke access now',
+        detail: 'Email, Slack, CRM, WhatsApp and patient systems must be closed before final pay moves.',
+        urgency: 100 + Math.abs(days) * 4 + risk.score,
+        tone: 'critical',
+      });
+    } else if (isFullyCleared(employee) && canClose(employee).ok) {
+      actions.push({
+        employeeId: employee.id,
+        employeeName: employee.name,
+        department: employee.department,
+        owner: 'HR',
+        title: 'Close and release final pay',
+        detail: `${ngn.format(netPay(employee))} is guarded and ready for ${formatDate(employee.payDate)}.`,
+        urgency: 88,
+        tone: 'ready',
+      });
+    } else if (isFullyCleared(employee)) {
+      actions.push({
+        employeeId: employee.id,
+        employeeName: employee.name,
+        department: employee.department,
+        owner: 'Finance',
+        title: 'Complete final pay details',
+        detail: `Blocked by ${canClose(employee).reasons.join(', ')}.`,
+        urgency: 82,
+        tone: 'warning',
+      });
+    } else if (!employee.clearances.finance.done && employee.grossPay > 0) {
+      actions.push({
+        employeeId: employee.id,
+        employeeName: employee.name,
+        department: employee.department,
+        owner: 'Finance',
+        title: 'Verify deductions before pay run',
+        detail: `${ngn.format(netPay(employee))} net is entered while Finance clearance is pending.`,
+        urgency: 74 + risk.score,
+        tone: 'warning',
+      });
+    } else if (pending.length > 0) {
+      const owner = pending[0].owner;
+      actions.push({
+        employeeId: employee.id,
+        employeeName: employee.name,
+        department: employee.department,
+        owner,
+        title: days < 0 ? 'Clear overdue exit' : days <= 2 ? 'Clear before last day' : 'Keep clearance moving',
+        detail: `${pending.map((item) => item.label).join(', ')} pending. Last working day ${formatDate(employee.lastWorkingDay)}.`,
+        urgency: 50 + risk.score * 5 + Math.max(0, 3 - days),
+        tone: days < 0 ? 'critical' : days <= 2 ? 'warning' : 'normal',
+      });
+    }
+  }
+  return actions.sort((a, b) => b.urgency - a.urgency);
+}
+
+export interface PayRunGroup {
+  payDate: string;
+  people: number;
+  total: number;
+  blocked: number;
+}
+
+export function payRunGroups(employees: Employee[]): PayRunGroup[] {
+  const groups = new Map<string, PayRunGroup>();
+  for (const employee of employees) {
+    if (netPay(employee) <= 0) continue;
+    const key = employee.payDate || 'Date not set';
+    const group = groups.get(key) ?? { payDate: key, people: 0, total: 0, blocked: 0 };
+    group.people += 1;
+    group.total += netPay(employee);
+    if (!employee.closedAt && !canClose(employee).ok) group.blocked += netPay(employee);
+    groups.set(key, group);
+  }
+  return [...groups.values()].sort((a, b) => a.payDate.localeCompare(b.payDate));
+}
